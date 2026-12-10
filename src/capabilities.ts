@@ -1,4 +1,5 @@
 import type { Capability, JsonObject, ToolAnnotations } from "./types.js";
+import { PHOTO_CAPABILITIES } from "./photo-capabilities.js";
 
 const readOnly: ToolAnnotations = {
   readOnlyHint: true,
@@ -96,7 +97,7 @@ export const CAPABILITIES: Capability[] = [
   {
     name: "analyze_receipt_text",
     title: "Prepare receipt text analysis",
-    description: "Stage an upload of receipt text for deterministic ReceiptCal nutrition analysis. Analysis records are stored by ReceiptCal; no meal is logged by this endpoint.",
+    description: "Stage an upload of receipt text for deterministic ReceiptCal nutrition analysis. If the user shares a receipt photo and you cannot pass the file itself, read the receipt and send its text here. Analysis records are stored by ReceiptCal; no meal is logged by this endpoint.",
     inputSchema: object({ text: string({ minLength: 1, maxLength: 100_000 }) }, ["text"]),
     annotations: stageWrite,
     execution: "prepare",
@@ -113,6 +114,7 @@ export const CAPABILITIES: Capability[] = [
     confirmationPrompt: "Upload this receipt image to ReceiptCal and store its analysis?",
     transport: { kind: "receipt_file" },
   },
+  ...PHOTO_CAPABILITIES,
   httpCapability({
     name: "delete_account",
     title: "Prepare ReceiptCal account deletion",
@@ -276,6 +278,12 @@ export const CAPABILITIES: Capability[] = [
     transport: { kind: "http", api: "v2", method: "GET", path: "/grocery-lists/current", body: "none" },
   }),
   httpCapability({
+    name: "get_grocery_list", title: "Get a grocery list",
+    description: "Read one grocery list by id, such as a list just created with create_grocery_list.",
+    inputSchema: object({ grocery_list_id: uuid }, ["grocery_list_id"]), annotations: readOnly, execution: "immediate",
+    transport: { kind: "http", api: "v2", method: "GET", path: "/grocery-lists/{grocery_list_id}", pathParameters: ["grocery_list_id"], body: "none" },
+  }),
+  httpCapability({
     name: "approve_grocery_list", title: "Prepare grocery-list approval",
     description: "Stage marking a draft grocery list approved. Approval does not submit an order.",
     inputSchema: object({ grocery_list_id: uuid }, ["grocery_list_id"]), annotations: stageWrite, execution: "prepare",
@@ -325,13 +333,13 @@ export const CAPABILITIES: Capability[] = [
   }),
   httpCapability({
     name: "log_recognized_food", title: "Prepare recognized-food meal log",
-    description: "Stage logging an already recognized food name, confidence, and serving mass with grounded USDA nutrition. This does not analyze an image.",
+    description: "Log a food by name with grounded USDA nutrition, or a labelled AI estimate when USDA has no match. Use it for food the user describes or names: omit scan_id (it is only for a camera scan's own id) and set recognition_confidence to how sure the user sounded, low when they are unsure. This does not analyze an image.",
     inputSchema: object({
       scan_id: uuid,
       food_name: string({ minLength: 1, maxLength: 120 }),
-      recognition_confidence: number({ minimum: 0.35, maximum: 1 }),
+      recognition_confidence: number({ minimum: 0, maximum: 1 }),
       serving_grams: number({ minimum: 1, maximum: 2_000 }),
-    }, ["scan_id", "food_name", "recognition_confidence"]),
+    }, ["food_name", "recognition_confidence"]),
     annotations: stageWrite,
     execution: "prepare",
     confirmationPrompt: "Log this recognized food and serving as a ReceiptCal meal?",
@@ -665,10 +673,11 @@ export const CAPABILITIES: Capability[] = [
 ];
 
 
+
 export const DEVICE_ONLY_CAPABILITIES = [
   "Apple Health and Health Connect authorization, writes, and deletions",
   "Camera capture, Vision OCR, and live barcode scanning",
-  "Meal-photo upload and decorative recipe artwork display",
+  "Decorative recipe artwork display (meal photos can be logged from hosts that pass attached files, such as ChatGPT)",
   "Realtime voice audio capture and playback",
   "Local ignored-meal state and on-device item toggles",
   "In-app subscription purchase and restore",
@@ -678,3 +687,12 @@ export const DEVICE_ONLY_CAPABILITIES = [
 export function exposedToolName(capability: Capability): string {
   return capability.execution === "prepare" ? `prepare_${capability.name}` : capability.name;
 }
+
+/**
+ * Tools the local stdio connector serves. Host-attached photos only exist in
+ * hosts that pass files to remote tools; locally, analyze_receipt_file reads
+ * an allowed file path instead.
+ */
+export const LOCAL_CAPABILITIES: Capability[] = CAPABILITIES.filter(
+  (capability) => capability.transport.kind !== "uploaded_image",
+);

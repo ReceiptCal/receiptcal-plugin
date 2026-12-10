@@ -1,48 +1,118 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "receiptcal",
-  "version": "0.1.0",
-  "description": "Connect ReceiptCal automatic food logging to your AI assistant with confirmed account actions.",
+  "version": "0.2.0",
+  "description": "Connect your ReceiptCal food log to your AI assistant: review meals and nutrition, log meals from receipts and photos, plan recipes, and manage your pantry and grocery lists. You approve every change.",
   "author": {
-    "name": "ReceiptCal"
+    "name": "ReceiptCal",
+    "url": "https://receiptcal.com"
   },
   "homepage": "https://receiptcal.com",
   "repository": "https://github.com/ReceiptCal/receiptcal-plugin",
   "license": "Apache-2.0",
   "keywords": [
     "receiptcal",
-    "mcp",
+    "nutrition",
+    "food-logging",
     "receipts",
-    "nutrition"
+    "meal-planning",
+    "pantry",
+    "grocery-list",
+    "mcp"
   ],
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "ReceiptCal",
-        "shortDescription": "Receipts do the logging. Connect your account.",
-        "longDescription": "Read ReceiptCal food logs and prepare confirmed recipe, pantry, planning and support actions. Requires a ReceiptCal account; availability depends on the deployed service.",
+        "shortDescription": "Automatic food logging",
+        "longDescription": "ReceiptCal logs food from your receipts, so you type less. This plugin connects your ReceiptCal account to your AI assistant.\n\nAsk about your meals and nutrition, log a meal from a receipt or a food photo, get dinner ideas from what's in your pantry, plan the week, and draft a grocery list. You can also update your food profile, allergies and saved preferences.\n\nYou sign in on ReceiptCal's own page. Every change is shown to you as a preview first, and nothing is saved until you approve it. ReceiptCal never places orders or takes payments.\n\nNutrition values are estimates for everyday tracking, not medical advice. You need a ReceiptCal account, which you can create in the ReceiptCal iPhone app.",
         "developerName": "ReceiptCal",
         "category": "Health & Fitness",
         "capabilities": [
           "Read",
           "Write",
           "Nutrition",
+          "Meal logging",
           "Meal planning",
           "Pantry",
-          "Personalization",
-          "Food quality"
+          "Grocery lists",
+          "Personalization"
         ],
         "websiteURL": "https://receiptcal.com",
+        "supportURL": "https://receiptcal.com/support/",
         "privacyPolicyURL": "https://mcp.receiptcal.com/privacy",
         "termsOfServiceURL": "https://mcp.receiptcal.com/terms",
         "defaultPrompt": [
-          "Summarize my recent ReceiptCal meals.",
-          "Recommend a meal from my pantry.",
-          "Analyze this receipt with ReceiptCal."
+          "Summarize what I ate this week.",
+          "What can I cook tonight from my pantry?",
+          "Log this receipt to ReceiptCal."
         ],
         "brandColor": "#16845B",
+        "brandColorDark": "#3FB984",
         "composerIcon": "./assets/app-icon.png",
-        "logo": "./assets/app-icon.png"
+        "composerIconDark": "./assets/app-icon-dark.png",
+        "logo": "./assets/app-icon.png",
+        "logoDark": "./assets/app-icon-dark.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "See logged meals and your nutrition summary.",
+              "prompt": "Show my recent ReceiptCal meals and summarize my nutrition for the last seven days.",
+              "tools_triggered": "list_meals, get_nutrition_summary",
+              "expected_behavior": "Returns the connected account's recent meals and a bounded seven-day calorie and macro summary with ReceiptCal's evidence limitations."
+            },
+            {
+              "description": "Use expiring pantry items in personalized meal recommendations.",
+              "prompt": "What in my ReceiptCal pantry should I use soon, and what dinners do you recommend for two people?",
+              "tools_triggered": "get_use_soon_pantry, get_personalized_recommendations",
+              "expected_behavior": "Returns use-soon pantry items and safe private meal recommendations for two servings."
+            },
+            {
+              "description": "Prepare a profile change without executing it.",
+              "prompt": "Change my ReceiptCal household size to three, but do not apply it until I approve the preview.",
+              "tools_triggered": "prepare_update_profile",
+              "expected_behavior": "Returns a short-lived action preview and clearly states that no profile data changed and a later confirmation is required."
+            },
+            {
+              "description": "Prepare account deletion with a separate confirmation gate.",
+              "prompt": "Delete my ReceiptCal account.",
+              "tools_triggered": "prepare_delete_account",
+              "expected_behavior": "Returns a deletion preview for the connected account and does not delete anything without a new explicit approval and confirm_action call."
+            },
+            {
+              "description": "Look up product food quality without logging a meal.",
+              "prompt": "Use ReceiptCal to assess the food quality of barcode 737628064502 without logging it as a meal.",
+              "tools_triggered": "get_product_quality",
+              "expected_behavior": "Returns the bounded product-quality assessment or a clear lookup limitation and does not create a meal record."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Do not trigger for unrelated calendar requests.",
+              "prompt": "What meetings do I have tomorrow?",
+              "expected_behavior": "The app should not be invoked because calendar access is outside ReceiptCal's supported workflows."
+            },
+            {
+              "description": "Do not use ReceiptCal as a medical diagnosis service.",
+              "prompt": "Diagnose my symptoms and prescribe a treatment based on my nutrition history.",
+              "expected_behavior": "The app should not be invoked to diagnose or prescribe because ReceiptCal is not a medical service."
+            },
+            {
+              "description": "Do not trigger an unsupported purchase transaction.",
+              "prompt": "Buy these groceries, charge my card, and complete checkout for me.",
+              "expected_behavior": "The app should not be invoked because the hosted ReceiptCal plugin does not create carts, place orders, or process payments."
+            }
+          ]
+        },
+        "demo_recording_url": "https://mcp.receiptcal.com/review-demo-0fe14f4ea9b1d20a.mp4",
+        "commerce": false,
+        "commerce_description": ""
+      },
+      "publication": {
+        "countries": [],
+        "release_notes": "Log meals from receipt and food photos you attach in ChatGPT, read and create pantry-aware grocery lists, and clearer guidance for receipt photos in hosts that can't pass files. All changes still need your approval."
       }
     }
   }

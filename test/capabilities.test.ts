@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { Ajv } from "ajv";
-import { CAPABILITIES, exposedToolName } from "../src/capabilities.js";
+import { CAPABILITIES, LOCAL_CAPABILITIES, exposedToolName } from "../src/capabilities.js";
 import { ROUTE_COVERAGE } from "../src/route-coverage.js";
 import { toolDefinitions } from "../src/server.js";
 
@@ -29,7 +29,7 @@ test("tool definitions include meta tools and every executable capability", () =
   assert.ok(names.has("get_capabilities"));
   assert.ok(names.has("confirm_action"));
   assert.ok(names.has("cancel_action"));
-  for (const capability of CAPABILITIES) assert.ok(names.has(exposedToolName(capability)));
+  for (const capability of LOCAL_CAPABILITIES) assert.ok(names.has(exposedToolName(capability)));
 });
 
 test("all persistent writes use the prepare/confirm gate", () => {

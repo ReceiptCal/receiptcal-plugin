@@ -46,7 +46,7 @@ Food logging apps ask you to type every meal. ReceiptCal skips that: you send a 
     </td>
     <td width="33%" valign="top">
       <h3>✅ You approve changes</h3>
-      40 of the 73 tools only <em>prepare</em> an action. Nothing changes until you confirm, and each preview is single-use and expires.
+      Every change is only <em>prepared</em> first. Nothing changes until you confirm, and each preview is single-use and expires.
     </td>
     <td width="33%" valign="top">
       <h3>🔐 Sign in, never paste</h3>
@@ -65,6 +65,10 @@ Analyze this receipt with ReceiptCal.
 ```
 
 ## Install
+
+**ChatGPT and Claude (web, desktop and mobile)**
+
+Add a custom connector with the URL `https://mcp.receiptcal.com/mcp`, then sign in to ReceiptCal when asked. In ChatGPT: Settings → Apps → Advanced → Create. In Claude: Settings → Connectors → Add custom connector. Store directory listings are pending.
 
 **Claude Code**
 
@@ -98,8 +102,10 @@ You need a ReceiptCal account; create one in the [iPhone app](https://apps.apple
 | | Area | Example tools | |
 | --- | --- | --- | --- |
 | 🍽️ | **Meals and nutrition** | `list_meals`, `get_nutrition_summary`, `prepare_analyze_receipt_text` | ✅ |
+| 📸 | **Photos** | `prepare_analyze_receipt_image`, `prepare_log_meal_photo` (hosts that attach files, such as ChatGPT) | ✅ |
 | 🥫 | **Pantry** | `get_inventory`, `get_use_soon_pantry`, `prepare_intake_inventory` | ✅ |
 | 📅 | **Planning and recipes** | `get_current_meal_plan`, `prepare_create_meal_plan`, `list_recipe_cards` | ✅ |
+| 📝 | **Grocery lists** | `get_current_grocery_list`, `get_grocery_list`, `prepare_create_grocery_list` | ✅ |
 | 🛒 | **Shopping handoff** | `resolve_amazon_products`, `create_cart_url`, `prepare_create_recipe_cart` | ✅ Link only |
 | 🧠 | **Preferences and memory** | `get_food_profile`, `list_safety_constraints`, `list_memories` | ✅ |
 | 🤝 | **Community recipes** | `prepare_contribute_recipe`, `get_recipe_sharing` | 🧪 Gated |
@@ -109,7 +115,7 @@ You need a ReceiptCal account; create one in the [iPhone app](https://apps.apple
 <summary><strong>What stays in the phone app</strong></summary>
 <br>
 
-Camera capture and barcode scanning, Apple Health and Health Connect permissions and writes, meal-photo upload, live voice audio, in-app subscriptions, and notifications are native app features. The plugin never claims to run them. The full list is `DEVICE_ONLY_CAPABILITIES` in [`src/capabilities.ts`](src/capabilities.ts).
+Live camera and barcode scanning, Apple Health and Health Connect permissions and writes, live voice audio, in-app subscriptions, and notifications are native app features. The plugin never claims to run them. The full list is `DEVICE_ONLY_CAPABILITIES` in [`src/capabilities.ts`](src/capabilities.ts).
 
 </details>
 
@@ -121,7 +127,7 @@ Node.js 22+. No backend checkout needed; tests use synthetic data and mocked res
 git clone https://github.com/ReceiptCal/receiptcal-plugin.git
 cd receiptcal-plugin
 npm ci
-npm run validate          # typecheck, 16 tests, build, manifest sync
+npm run validate          # typecheck, 25 tests, build, manifest sync
 npm run configure:local   # optional: writes an ignored .mcp.local.json for the stdio connector
 ```
 
@@ -139,8 +145,8 @@ npm run configure:local   # optional: writes an ignored .mcp.local.json for the 
 
 ## Honest status
 
-- **Developer preview, version 0.1.0.** Distributed directly on GitHub. It is **not** an approved listing in the OpenAI plugin directory and is not published to npm or the MCP Registry.
-- **Source is ahead of production.** The source defines 73 tools; the [developer docs](https://receiptcal.com/developers/) list 60 MCP tools as live today. Some depend on service rollout, and community recipes remain gated. A tool in source does not prove it is available.
+- **Developer preview, version 0.2.0.** Distributed on GitHub. Listings in the ChatGPT and Claude directories are not approved yet. Not published to npm or the MCP Registry.
+- **Source is ahead of production.** The source defines 76 tools: the hosted server offers 64 (commerce and community recipes stay off), and the local connector offers 74. Photo tools and grocery lists go live with the next hosted deploy. A tool in source does not prove it is available.
 - **Not certified end to end.** Tests, manifest checks and anonymous OAuth checks pass ([VALIDATION.md](VALIDATION.md)); a full signed-in journey in every host is not certified.
 - **A few reads have side effects:** some recommendation and quality reads may update derived records.
 - **Nutrition values are estimates** with provenance and uncertainty, for everyday tracking. Not medical advice.
