@@ -1,6 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "receiptcal",
+  "displayName": "ReceiptCal",
   "description": "Connect your ReceiptCal food log to your AI assistant: review meals and nutrition, log meals from receipts and photos, plan recipes, and manage your pantry and grocery lists. You approve every change.",
   "version": "0.2.0",
   "author": {
@@ -21,5 +22,8 @@
     "mcp"
   ],
   "icon": "./assets/app-icon.png",
-  "privacyPolicyUrl": "https://mcp.receiptcal.com/privacy"
+  "privacyPolicyUrl": "https://mcp.receiptcal.com/privacy",
+  "supportUrl": "https://receiptcal.com/support/",
+  "documentationUrl": "https://receiptcal.com/developers/mcp/",
+  "termsOfServiceUrl": "https://mcp.receiptcal.com/terms"
 }
