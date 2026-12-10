@@ -19,7 +19,8 @@
     "start:stdio": "node dist/src/stdio.js",
     "test": "node --import tsx --test test/*.test.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "validate": "npm run typecheck && npm test && npm run build && npm run manifests:check"
+    "validate": "npm run typecheck && npm test && npm run build && npm run manifests:check",
+    "package:openai": "rm -rf artifacts/openai && mkdir -p artifacts/openai && cp -R plugin.json mcp.json skills assets LICENSE NOTICE artifacts/openai/ && cd artifacts/openai && zip -qr ../receiptcal-plugin-$npm_package_version-openai.zip . -x '.*' && cd .. && rm -rf openai && echo artifacts/receiptcal-plugin-$npm_package_version-openai.zip"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
