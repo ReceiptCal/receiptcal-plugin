@@ -3,7 +3,25 @@
   "mcpServers": {
     "receiptcal": {
       "type": "streamable-http",
-      "url": "https://mcp.receiptcal.com/mcp"
+      "url": "https://mcp.receiptcal.com/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://mcp.receiptcal.com/authorize",
+            "tokenUrl": "https://mcp.receiptcal.com/oauth/token",
+            "client": {
+              "mode": "cimd"
+            },
+            "resource": "https://mcp.receiptcal.com/mcp",
+            "defaultScopes": [
+              "receiptcal:read",
+              "receiptcal:write",
+              "receiptcal:delete"
+            ]
+          }
+        }
+      }
     }
   }
 }

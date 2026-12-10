@@ -1,7 +1,8 @@
 import { readFile, realpath, stat } from "node:fs/promises";
-import { extname, isAbsolute, relative, resolve } from "node:path";
+import { basename, extname, isAbsolute, relative, resolve } from "node:path";
 import type { PluginConfig } from "./config.js";
 import type { Capability, HttpTransport, JsonObject, StoredSession } from "./types.js";
+import { fetchUploadedImage, uploadedImageRequest } from "./uploaded-image.js";
 
 type Fetch = typeof globalThis.fetch;
 
@@ -66,11 +67,25 @@ export class ReceiptCalApiClient {
       );
     }
     if (capability.transport.kind === "receipt_file") {
-      const { bytes, contentType } = await this.loadReceiptFile(String(args.file_path));
+      const { bytes, contentType, name } = await this.loadReceiptFile(String(args.file_path));
+      // The Worker reads receipt images from the multipart `image` field.
+      // fetch sets the multipart Content-Type and boundary from the FormData body.
+      const form = new FormData();
+      form.append("image", new File([bytes], name, { type: contentType }));
       return this.send(
         `${this.config.apiBaseUrl}/receipts/analyze`,
-        { method: "POST", headers: this.headers(session, contentType), body: Buffer.from(bytes) },
+        { method: "POST", headers: this.headers(session), body: form },
       );
+    }
+    if (capability.transport.kind === "uploaded_image") {
+      const image = await fetchUploadedImage(args.image, this.fetchImpl, this.config.requestTimeoutMs);
+      const upload = await uploadedImageRequest(capability.transport, image, args);
+      const base = upload.api === "v1" ? this.config.apiBaseUrl : this.config.v2ApiBaseUrl;
+      return this.send(`${base}${upload.path}`, {
+        method: "POST",
+        headers: { ...this.headers(session), ...upload.headers },
+        body: upload.body,
+      });
     }
     return this.executeHttp(capability.transport, args, session);
   }
@@ -142,7 +157,7 @@ export class ReceiptCalApiClient {
     }
   }
 
-  private async loadReceiptFile(input: string): Promise<{ bytes: Uint8Array; contentType: string }> {
+  private async loadReceiptFile(input: string): Promise<{ bytes: Uint8Array<ArrayBuffer>; contentType: string; name: string }> {
     const candidate = await realpath(resolve(input));
     const allowed = await Promise.all(this.config.allowedFileRoots.map(async (root) => {
       try { return await realpath(root); } catch { return resolve(root); }
@@ -155,6 +170,6 @@ export class ReceiptCalApiClient {
     const details = await stat(candidate);
     if (!details.isFile()) throw new Error("Receipt path is not a file.");
     if (details.size > this.config.maxReceiptBytes) throw new Error("Receipt image exceeds the 8 MB limit.");
-    return { bytes: await readFile(candidate), contentType };
+    return { bytes: await readFile(candidate), contentType, name: basename(candidate) };
   }
 }

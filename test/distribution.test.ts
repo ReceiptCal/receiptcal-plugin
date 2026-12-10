@@ -17,7 +17,12 @@ test("portable and compatibility distributions agree on version, license and end
   assert.equal(legacy.type, "http");
   assert.equal(portable.url, "https://mcp.receiptcal.com/mcp");
   assert.equal(legacy.url, portable.url);
-  assert.deepEqual(Object.keys(portable).sort(), ["type", "url"]);
+  assert.deepEqual(Object.keys(portable).sort(), ["extensions", "type", "url"]);
+  const auth = portable.extensions["com.openai"].auth;
+  assert.equal(auth.type, "oauth");
+  assert.deepEqual(auth.client, { mode: "cimd" });
+  assert.equal(auth.resource, portable.url);
+  for (const key of ["authorizationUrl", "tokenUrl"]) assert.match(auth[key], /^https:\/\/mcp\.receiptcal\.com\//);
   assert.deepEqual(Object.keys(legacy).sort(), ["type", "url"]);
 });
 
@@ -30,4 +35,19 @@ test("marketplace entries resolve to this standalone plugin", async () => {
   assert.equal(claude.plugins[0].source, "./");
   assert.equal(codex.plugins[0].name, "receiptcal");
   assert.equal(claude.plugins[0].name, "receiptcal");
+});
+
+test("OpenAI listing fields fit the directory limits", async () => {
+  const openai = (await json("plugin.json")).extensions["com.openai"];
+  const listing = openai.interface;
+  assert.ok(listing.displayName.length <= 30);
+  assert.ok(listing.shortDescription.length <= 30);
+  assert.ok(listing.longDescription.length <= 4000);
+  for (const key of ["websiteURL", "supportURL", "privacyPolicyURL", "termsOfServiceURL"]) {
+    assert.match(listing[key], /^https:\/\//, key);
+  }
+  assert.ok(listing.defaultPrompt.length <= 3 && listing.defaultPrompt.every((prompt: string) => prompt.length <= 128));
+  assert.equal(openai.review.test_cases.positive.length, 5);
+  assert.equal(openai.review.test_cases.negative.length, 3);
+  assert.equal(JSON.stringify(openai).match(/password|test_credentials|reviewer_instructions/i), null);
 });

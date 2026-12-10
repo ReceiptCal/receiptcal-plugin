@@ -28,6 +28,12 @@ export type ReceiptFileTransport = {
   kind: "receipt_file";
 };
 
+/** A photo the host attached to the conversation (ChatGPT file params). */
+export type UploadedImageTransport = {
+  kind: "uploaded_image";
+  target: "receipt" | "meal";
+};
+
 export type Capability = {
   name: string;
   title: string;
@@ -36,7 +42,9 @@ export type Capability = {
   annotations: ToolAnnotations;
   execution: "immediate" | "prepare";
   confirmationPrompt?: string;
-  transport: HttpTransport | ReceiptTextTransport | ReceiptFileTransport;
+  transport: HttpTransport | ReceiptTextTransport | ReceiptFileTransport | UploadedImageTransport;
+  /** Input fields that carry host-attached files (advertised as `openai/fileParams`). */
+  fileParams?: string[];
 };
 
 export type RouteDisposition = "mcp" | "auth_cli" | "device_only" | "browser_handoff";

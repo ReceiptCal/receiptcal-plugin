@@ -1,10 +1,11 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "receiptcal",
-  "description": "Connect ReceiptCal automatic food logging to your AI assistant with confirmed account actions.",
-  "version": "0.1.0",
+  "description": "Connect your ReceiptCal food log to your AI assistant: review meals and nutrition, log meals from receipts and photos, plan recipes, and manage your pantry and grocery lists. You approve every change.",
+  "version": "0.2.0",
   "author": {
-    "name": "ReceiptCal"
+    "name": "ReceiptCal",
+    "url": "https://receiptcal.com"
   },
   "homepage": "https://receiptcal.com",
   "repository": "https://github.com/ReceiptCal/receiptcal-plugin",
@@ -12,8 +13,13 @@
   "keywords": [
     "receiptcal",
     "nutrition",
+    "food-logging",
     "receipts",
     "meal-planning",
+    "pantry",
+    "grocery-list",
     "mcp"
-  ]
+  ],
+  "icon": "./assets/app-icon.png",
+  "privacyPolicyUrl": "https://mcp.receiptcal.com/privacy"
 }

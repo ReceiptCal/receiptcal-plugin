@@ -1,5 +1,6 @@
 {
   "name": "receiptcal-plugins",
+  "description": "The ReceiptCal plugin: your receipt-logged meals, pantry and plans in Claude.",
   "owner": {
     "name": "ReceiptCal"
   },
@@ -7,7 +8,7 @@
     {
       "name": "receiptcal",
       "source": "./",
-      "description": "Connect ReceiptCal automatic food logging to your AI assistant with confirmed account actions."
+      "description": "Connect your ReceiptCal food log to your AI assistant: review meals and nutrition, log meals from receipts and photos, plan recipes, and manage your pantry and grocery lists. You approve every change."
     }
   ]
 }

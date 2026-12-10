@@ -6,7 +6,7 @@ import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprot
 import { PreparedActionStore } from "./action-store.js";
 import { ReceiptCalApiClient, ReceiptCalApiError } from "./api-client.js";
 import { AuthStore } from "./auth-store.js";
-import { CAPABILITIES, DEVICE_ONLY_CAPABILITIES, exposedToolName } from "./capabilities.js";
+import { DEVICE_ONLY_CAPABILITIES, LOCAL_CAPABILITIES as CAPABILITIES, exposedToolName } from "./capabilities.js";
 import { ROUTE_COVERAGE } from "./route-coverage.js";
 import { loadConfig } from "./config.js";
 import type { Capability, JsonObject } from "./types.js";

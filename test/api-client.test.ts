@@ -1,4 +1,7 @@
 import assert from "node:assert/strict";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
 import { ReceiptCalApiClient } from "../src/api-client.js";
 import { CAPABILITIES } from "../src/capabilities.js";
@@ -70,4 +73,34 @@ test("API error messages are returned without exposing response internals", asyn
   const client = new ReceiptCalApiClient(config, fetchMock);
   const capability = CAPABILITIES.find((entry) => entry.name === "get_inventory")!;
   await assert.rejects(() => client.execute(capability, {}, session), /Not found/);
+});
+
+test("receipt files are uploaded as multipart form data with an image field", async () => {
+  const root = await mkdtemp(join(tmpdir(), "receiptcal-upload-"));
+  try {
+    const bytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    const filePath = join(root, "receipt.png");
+    await writeFile(filePath, bytes);
+    let capturedUrl = "";
+    let captured: Request | undefined;
+    const fetchMock: typeof fetch = async (input, init) => {
+      capturedUrl = String(input);
+      captured = new Request(String(input), init);
+      return Response.json({ ok: true });
+    };
+    const client = new ReceiptCalApiClient({ ...config, allowedFileRoots: [root] }, fetchMock);
+    const capability = CAPABILITIES.find((entry) => entry.name === "analyze_receipt_file")!;
+    await client.execute(capability, { file_path: filePath }, session);
+    assert.equal(capturedUrl, "https://example.test/api/v1/receipts/analyze");
+    assert.equal(captured?.headers.get("authorization"), `Bearer ${session.token}`);
+    assert.match(captured?.headers.get("content-type") ?? "", /^multipart\/form-data; boundary=/);
+    const form = await captured!.formData();
+    const image = form.get("image");
+    assert.ok(image instanceof File);
+    assert.equal(image.type, "image/png");
+    assert.equal(image.name, "receipt.png");
+    assert.deepEqual(new Uint8Array(await image.arrayBuffer()), bytes);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });
