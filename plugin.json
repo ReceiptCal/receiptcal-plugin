@@ -27,7 +27,7 @@
         "shortDescription": "Automatic food logging",
         "longDescription": "ReceiptCal logs food from your receipts, so you type less. This plugin connects your ReceiptCal account to your AI assistant.\n\nAsk about your meals and nutrition, log a meal from a receipt or a food photo, get dinner ideas from what's in your pantry, plan the week, and draft a grocery list. You can also update your food profile, allergies and saved preferences.\n\nYou sign in on ReceiptCal's own page. Every change is shown to you as a preview first, and nothing is saved until you approve it. ReceiptCal never places orders or takes payments.\n\nNutrition values are estimates for everyday tracking, not medical advice. You need a ReceiptCal account, which you can create in the ReceiptCal iPhone app.",
         "developerName": "ReceiptCal",
-        "category": "Health & Fitness",
+        "category": "Other",
         "capabilities": [
           "Read",
           "Write",

@@ -16,7 +16,7 @@ Portal: <https://platform.openai.com/plugins> → **Upload new or existing plugi
 | --- | --- |
 | Package | `receiptcal-plugin-0.2.0-openai.zip`: `plugin.json`, `mcp.json`, `skills/` and `assets/` at the root. Build it with `npm run package:openai`. |
 | Listing | Read from `plugin.json` → `extensions.com.openai.interface`: name "ReceiptCal", subtitle "Automatic food logging", description, 3 starter prompts, icons, brand colours, and the website, support, privacy and terms URLs. |
-| Category | Pick **Health & Fitness** if the dashboard lists it, otherwise the nearest food or lifestyle category. |
+| Category | **Other**. OpenAI accepts only Productivity, Creativity, Developer Tools, Business & Operations, Data & Analytics, Communication, Education & Research, Security, Finance, Healthcare, Travel, Entertainment or Other; Healthcare would frame a food log as a medical product. |
 | MCP server | `https://mcp.receiptcal.com/mcp`, OAuth with client mode **CIMD** (read from `mcp.json`). The server returns `iss` (RFC 9207), so ChatGPT uses `https://chatgpt.com/connector_platform_oauth_redirect`. Client registration accepts any redirect, so nothing needs allowlisting. |
 | Domain verification | The Worker serves `OPENAI_APPS_CHALLENGE_TOKEN` at `/.well-known/openai-apps-challenge`. If the dashboard shows a different token, update that value in `receiptcal-mcp/wrangler.jsonc` and redeploy. |
 | Tool scan | Expect 64 tools after the deploy. Every tool sets `readOnlyHint`, `destructiveHint` and `openWorldHint`. |
