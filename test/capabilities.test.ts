@@ -93,3 +93,11 @@ test("recipe sharing exposes account-scoped reads and confirmed writes", () => {
     if (execution === "prepare") assert.ok(capability.confirmationPrompt);
   }
 });
+
+test("tools that look up an outside product catalog are marked open-world", () => {
+  const byName = new Map(CAPABILITIES.map((capability) => [capability.name, capability]));
+  for (const name of ["resolve_barcode", "get_product_quality"]) {
+    assert.equal(byName.get(name)?.annotations.openWorldHint, true, name);
+    assert.equal(byName.get(name)?.annotations.destructiveHint, false, name);
+  }
+});
