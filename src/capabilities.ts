@@ -321,7 +321,7 @@ export const CAPABILITIES: Capability[] = [
     name: "resolve_barcode", title: "Resolve a product barcode",
     description: "Resolve a barcode through ReceiptCal's trusted product source without logging a meal.",
     inputSchema: object({ barcode: string({ minLength: 8, maxLength: 14, pattern: "^\\d+$" }) }, ["barcode"]),
-    annotations: readOnly, execution: "immediate",
+    annotations: { ...readOnly, openWorldHint: true }, execution: "immediate", // Open Food Facts lookup
     transport: { kind: "http", api: "v2", method: "POST", path: "/scans/barcode/resolve", body: "json" },
   }),
   httpCapability({
@@ -618,7 +618,7 @@ export const CAPABILITIES: Capability[] = [
     name: "get_product_quality", title: "Get product food quality",
     description: "Resolve one barcode through ReceiptCal's bounded Open Food Facts quality assessment without logging a meal. ReceiptCal updates private rate-limit and cache state.",
     inputSchema: object({ barcode: string({ minLength: 8, maxLength: 14, pattern: "^\\d+$" }) }, ["barcode"]),
-    annotations: statefulRead, execution: "immediate",
+    annotations: { ...statefulRead, openWorldHint: true }, execution: "immediate", // Open Food Facts lookup
     transport: { kind: "http", api: "v3", method: "GET", path: "/quality/products/{barcode}", pathParameters: ["barcode"], body: "none" },
   }),
   httpCapability({

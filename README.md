@@ -145,7 +145,7 @@ npm run configure:local   # optional: writes an ignored .mcp.local.json for the 
 
 ## Honest status
 
-- **Developer preview, version 0.2.0.** Distributed on GitHub. Listings in the ChatGPT and Claude directories are not approved yet. Not published to npm or the MCP Registry.
+- **Developer preview, version 0.2.1.** Distributed on GitHub. Listings in the ChatGPT and Claude directories are not approved yet. Not published to npm or the MCP Registry.
 - **Source is ahead of production.** The source defines 76 tools: the hosted server offers 64 (commerce and community recipes stay off), and the local connector offers 74. Photo tools and grocery lists go live with the next hosted deploy. A tool in source does not prove it is available.
 - **Not certified end to end.** Tests, manifest checks and anonymous OAuth checks pass ([VALIDATION.md](VALIDATION.md)); a full signed-in journey in every host is not certified.
 - **A few reads have side effects:** some recommendation and quality reads may update derived records.

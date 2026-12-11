@@ -1,6 +1,6 @@
 {
   "name": "receiptcal",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Connect your ReceiptCal food log to your AI assistant: review meals and nutrition, log meals from receipts and photos, plan recipes, and manage your pantry and grocery lists. You approve every change.",
   "author": {
     "name": "ReceiptCal",
