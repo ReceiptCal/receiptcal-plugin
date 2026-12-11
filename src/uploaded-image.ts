@@ -2,7 +2,7 @@ import type { JsonObject, UploadedImageTransport } from "./types.js";
 
 /**
  * Photos a host hands to a tool (ChatGPT passes attached files as
- * `{ download_url, file_id }` through `openai/fileParams`). Shared by the
+ * `{ download_url, file_id, mime_type?, file_name? }` through `openai/fileParams`). Shared by the
  * hosted Worker and the local connector so both upload photos the same way.
  * Uses only web-standard APIs so it runs in Workers and Node.
  */
@@ -15,9 +15,13 @@ export const UPLOADED_IMAGE_SCHEMA: JsonObject = {
   description: "The photo the user attached. Pass the file the host provides; never invent a URL.",
   properties: {
     download_url: { type: "string", minLength: 8, maxLength: 4_096 },
-    file_id: { type: "string", maxLength: 200 },
+    file_id: { type: "string", minLength: 1, maxLength: 200 },
+    mime_type: { type: "string", maxLength: 200 },
+    file_name: { type: "string", maxLength: 500 },
   },
-  required: ["download_url"],
+  // OpenAI's documented file-param shape: download_url and file_id required,
+  // mime_type and file_name optional. Submission is refused otherwise.
+  required: ["download_url", "file_id"],
   additionalProperties: false,
 };
 

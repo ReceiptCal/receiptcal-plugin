@@ -3,6 +3,7 @@ import test from "node:test";
 import { CAPABILITIES, LOCAL_CAPABILITIES } from "../src/capabilities.js";
 import {
   MAX_UPLOADED_IMAGE_BYTES,
+  UPLOADED_IMAGE_SCHEMA,
   UploadedImageError,
   fetchUploadedImage,
   uploadedImageRequest,
@@ -89,4 +90,10 @@ test("every tool states all three hints with a title and a short name", () => {
     if (capability.annotations.readOnlyHint) assert.equal(capability.annotations.destructiveHint, false, capability.name);
     assert.ok(capability.title.length > 0 && capability.name.length <= 64, capability.name);
   }
+});
+
+test("file params follow OpenAI's documented file schema", () => {
+  const properties = UPLOADED_IMAGE_SCHEMA.properties as Record<string, unknown>;
+  assert.deepEqual(Object.keys(properties).sort(), ["download_url", "file_id", "file_name", "mime_type"]);
+  assert.deepEqual([...(UPLOADED_IMAGE_SCHEMA.required as string[])].sort(), ["download_url", "file_id"]);
 });
